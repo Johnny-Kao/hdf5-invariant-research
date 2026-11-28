@@ -20,4 +20,4 @@ jobs:
       - name: Build native datatype regression executable
         run: cmake --build build --target dtypes --parallel 2
       - name: Run enum conversion coverage in the native datatype suite
-        run: ./build/test/dtypes
+        run: ./build/bin/dtypes
