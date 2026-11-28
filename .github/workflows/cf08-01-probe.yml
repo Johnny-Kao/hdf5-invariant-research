@@ -1,0 +1,23 @@
+name: CF08-01 enum conversion probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-native-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the pinned upstream baseline
+        run: git clone --depth 1 --branch develop https://github.com/HDFGroup/hdf5.git hdf5 && git -C hdf5 rev-parse HEAD && test "$(git -C hdf5 rev-parse HEAD)" = 849ded9d6c8c2f95496248932398c0b083e108be
+      - name: Configure focused native build
+        run: cmake -S hdf5 -B build -DHDF5_BUILD_TESTING=ON -DHDF5_BUILD_EXAMPLES=OFF
+      - name: Build native datatype regression executable
+        run: cmake --build build --target dtypes --parallel 2
+      - name: Run enum conversion coverage in the native datatype suite
+        run: ./build/test/dtypes
